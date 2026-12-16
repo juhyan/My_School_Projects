@@ -1,15 +1,31 @@
-name: Gerar e Publicar Ideia com Gemini
+name: Gerar e Publicar Mapa de Riscos com Gemini
 
 on:
   workflow_dispatch:
     inputs:
       tema:
-        description: "Tema ou ideia principal"
+        description: "Objeto da contratação / Tema principal"
         required: true
         type: string
       instrucoes:
-        description: "Tom, estrutura ou detalhes extras (opcional)"
+        description: "Detalhes extras, requisitos, riscos específicos ou contexto (opcional)"
         required: false
+        default: ""
+        type: string
+      orgao:
+        description: "Órgão / Secretaria responsável (opcional)"
+        required: false
+        default: ""
+        type: string
+      responsaveis:
+        description: "Responsáveis pela análise separados por ';' (opcional)"
+        required: false
+        default: ""
+        type: string
+      modelo:
+        description: "Modelo Gemini (padrão: gemini-2.5-flash)"
+        required: false
+        default: "gemini-2.5-flash"
         type: string
   issues:
     types: [opened, labeled]
@@ -39,8 +55,11 @@ jobs:
         id: gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ github.event.inputs.modelo || 'gemini-2.5-flash' }}
           TEMA: ${{ github.event.inputs.tema || github.event.issue.title }}
           DETALHES: ${{ github.event.inputs.instrucoes || github.event.issue.body }}
+          ORGAO: ${{ github.event.inputs.orgao || '' }}
+          RESPONSAVEIS: ${{ github.event.inputs.responsaveis || '' }}
         run: python .github/scripts/gerar_conteudo.py
 
       - name: Fazer commit e push no GitHub Pages
@@ -48,7 +67,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add posts/ posts.json
-          git commit -m "docs: publica nova ideia gerada pelo Gemini"
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para publicar."
+            exit 0
+          fi
+          git commit -m "docs: publica novo mapa de riscos gerado pelo Gemini"
           git push
 
       - name: Comentar e fechar Issue de origem
@@ -58,5 +81,5 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           POST_URL: ${{ steps.gemini.outputs.post_url }}
         run: |
-          gh issue comment "$ISSUE_NUMBER" --body "Publicado com sucesso em \`$POST_URL\`. O GitHub Pages atualizará o site em instantes."
+          gh issue comment "$ISSUE_NUMBER" --body "Mapa de Riscos publicado com sucesso em \`$POST_URL\`. O GitHub Pages atualizará o site em instantes."
           gh issue close "$ISSUE_NUMBER"

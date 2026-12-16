@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minhas Ideias &amp; Projetos</title>
+  <title>Mapas e Gerenciamento de Riscos</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -147,8 +147,8 @@
 <body>
   <main class="container">
     <header>
-      <h1>Minhas Ideias &amp; Artigos</h1>
-      <p class="subtitle">Publicações geradas automaticamente com GitHub Actions e API do Gemini.</p>
+      <h1>Mapas e Gerenciamento de Riscos</h1>
+      <p class="subtitle">Documentos gerados automaticamente com GitHub Actions e API do Gemini (prontos para visualização e PDF).</p>
     </header>
 
     <section class="controls" aria-label="Filtros">
@@ -174,24 +174,35 @@
       return `${partes[2]}/${partes[1]}/${partes[0]}`;
     }
 
-    function criarCard(post) {
+    function normalizarPost(post) {
+      return {
+        titulo: post.titulo || post.title || "Sem título",
+        resumo: post.resumo || post.summary || "",
+        data: post.data || post.date || "",
+        arquivo: post.arquivo || post.url || "#",
+        tags: Array.isArray(post.tags) ? post.tags : [],
+      };
+    }
+
+    function criarCard(postBruto) {
+      const post = normalizarPost(postBruto);
       const link = document.createElement("a");
       link.className = "card";
       link.href = post.arquivo;
 
       const time = document.createElement("time");
-      time.dateTime = post.data || "";
+      time.dateTime = post.data;
       time.textContent = formatarData(post.data);
 
       const titulo = document.createElement("h2");
-      titulo.textContent = post.titulo || "Sem título";
+      titulo.textContent = post.titulo;
 
       const resumo = document.createElement("p");
-      resumo.textContent = post.resumo || "";
+      resumo.textContent = post.resumo;
 
       const tagsWrap = document.createElement("div");
       tagsWrap.className = "tags";
-      (post.tags || []).forEach((tag) => {
+      post.tags.forEach((tag) => {
         const span = document.createElement("span");
         span.className = "tag";
         span.textContent = tag;
@@ -230,14 +241,15 @@
 
     function renderizarPosts() {
       const termo = buscaEl.value.trim().toLowerCase();
-      const filtrados = todosOsPosts.filter((post) => {
-        const bateTag = !tagAtiva || (post.tags || []).includes(tagAtiva);
+      const filtrados = todosOsPosts.filter((postBruto) => {
+        const post = normalizarPost(postBruto);
+        const bateTag = !tagAtiva || post.tags.includes(tagAtiva);
         if (!bateTag) return false;
         if (!termo) return true;
         const texto = [
-          post.titulo || "",
-          post.resumo || "",
-          ...(post.tags || []),
+          post.titulo,
+          post.resumo,
+          ...post.tags,
         ].join(" ").toLowerCase();
         return texto.includes(termo);
       });
