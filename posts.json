@@ -1,5 +1,29 @@
 [
   {
+    "titulo": "Diagrama Radial 5W2H — Plano de Ação SISNAF",
+    "resumo": "Diagrama interativo 5W2H com plano de ação estruturado para o SISNAF (O quê, Por quê, Quem, Quanto, Como, Quando e Onde).",
+    "data": "2026-12-15",
+    "slug": "diagrama-5w2h",
+    "arquivo": "posts/Diagrama 5W2H.html",
+    "tags": [
+      "5W2H",
+      "SISNAF",
+      "plano-de-acao"
+    ]
+  },
+  {
+    "titulo": "Matriz de Risco 5×5 — SISNAF (ISO/IEC 27005)",
+    "resumo": "Matriz interativa de avaliação e classificação de riscos 5×5 baseada na norma ISO/IEC 27005 para o SISNAF.",
+    "data": "2026-12-15",
+    "slug": "matriz-de-risco-5x5-sisnaf",
+    "arquivo": "posts/Matriz de Risco 5×5 SISNAF.html",
+    "tags": [
+      "matriz-de-risco",
+      "SISNAF",
+      "ISO-27005"
+    ]
+  },
+  {
     "titulo": "Minha Ideia Inicial",
     "resumo": "Post inicial de exemplo mostrando a estrutura gerada automaticamente pelo script com a API do Gemini.",
     "data": "2026-12-15",
