@@ -5,7 +5,7 @@ on:
     inputs:
       tema:
         description: "Tema ou ideia principal"
-        required: true
+        required: false
         type: string
       instrucoes:
         description: "Tom, estrutura ou detalhes extras (opcional)"
