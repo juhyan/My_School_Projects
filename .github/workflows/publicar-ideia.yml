@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       tema:
-        description: "Objeto da contratação / Tema principal"
-        required: true
+        description: "Tema ou ideia principal"
+        required: false
         type: string
       instrucoes:
         description: "Detalhes extras, requisitos, riscos específicos ou contexto (opcional)"
