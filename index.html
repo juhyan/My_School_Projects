@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minhas Ideias &amp; Projetos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #25334a;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      color: #f8fafc;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      align-items: center;
+    }
+    #busca {
+      flex: 1 1 260px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    #busca:focus {
+      border-color: var(--accent);
+    }
+    .tag-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .tag-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tag-btn:hover,
+    .tag-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .card time {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.2rem;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .card p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+      flex-grow: 1;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 0.12rem 0.6rem;
+      font-size: 0.78rem;
+    }
+    .status {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Minhas Ideias &amp; Artigos</h1>
+      <p class="subtitle">Publicações geradas automaticamente com GitHub Actions e API do Gemini.</p>
+    </header>
+
+    <section class="controls" aria-label="Filtros">
+      <input id="busca" type="search" placeholder="Buscar por título, resumo ou tag..." />
+      <div id="filtros-tags" class="tag-filter"></div>
+    </section>
+
+    <section id="lista-posts" class="grid" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const listaEl = document.getElementById("lista-posts");
+    const buscaEl = document.getElementById("busca");
+    const filtrosTagsEl = document.getElementById("filtros-tags");
+
+    let todosOsPosts = [];
+    let tagAtiva = "";
+
+    function formatarData(dataIso) {
+      if (!dataIso) return "";
+      const partes = dataIso.split("-");
+      if (partes.length !== 3) return dataIso;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function criarCard(post) {
+      const link = document.createElement("a");
+      link.className = "card";
+      link.href = post.arquivo;
+
+      const time = document.createElement("time");
+      time.dateTime = post.data || "";
+      time.textContent = formatarData(post.data);
+
+      const titulo = document.createElement("h2");
+      titulo.textContent = post.titulo || "Sem título";
+
+      const resumo = document.createElement("p");
+      resumo.textContent = post.resumo || "";
+
+      const tagsWrap = document.createElement("div");
+      tagsWrap.className = "tags";
+      (post.tags || []).forEach((tag) => {
+        const span = document.createElement("span");
+        span.className = "tag";
+        span.textContent = tag;
+        tagsWrap.appendChild(span);
+      });
+
+      link.append(time, titulo, resumo, tagsWrap);
+      return link;
+    }
+
+    function renderizarTags() {
+      const conjunto = new Set();
+      todosOsPosts.forEach((p) => (p.tags || []).forEach((t) => conjunto.add(t)));
+      filtrosTagsEl.innerHTML = "";
+
+      if (conjunto.size === 0) return;
+
+      const criarBotao = (label, valor) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-btn" + (tagAtiva === valor ? " active" : "");
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          tagAtiva = valor;
+          renderizarTags();
+          renderizarPosts();
+        });
+        return btn;
+      };
+
+      filtrosTagsEl.appendChild(criarBotao("Todas", ""));
+      Array.from(conjunto).sort().forEach((tag) => {
+        filtrosTagsEl.appendChild(criarBotao(tag, tag));
+      });
+    }
+
+    function renderizarPosts() {
+      const termo = buscaEl.value.trim().toLowerCase();
+      const filtrados = todosOsPosts.filter((post) => {
+        const bateTag = !tagAtiva || (post.tags || []).includes(tagAtiva);
+        if (!bateTag) return false;
+        if (!termo) return true;
+        const texto = [
+          post.titulo || "",
+          post.resumo || "",
+          ...(post.tags || []),
+        ].join(" ").toLowerCase();
+        return texto.includes(termo);
+      });
+
+      listaEl.innerHTML = "";
+      if (filtrados.length === 0) {
+        listaEl.className = "";
+        listaEl.innerHTML = '<div class="status">Nenhum post encontrado.</div>';
+        return;
+      }
+
+      listaEl.className = "grid";
+      filtrados.forEach((post) => listaEl.appendChild(criarCard(post)));
+    }
+
+    async function carregarPosts() {
+      listaEl.className = "";
+      listaEl.innerHTML = '<div class="status">Carregando publicações...</div>';
+
+      try {
+        const resposta = await fetch("./posts.json", { cache: "no-store" });
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        todosOsPosts = await resposta.json();
+        renderizarTags();
+        renderizarPosts();
+      } catch (erro) {
+        listaEl.innerHTML =
+          '<div class="status">Não foi possível carregar <code>posts.json</code>. Publique a página em um servidor HTTP ou GitHub Pages.</div>';
+        console.error("Erro ao carregar posts.json:", erro);
+      }
+    }
+
+    buscaEl.addEventListener("input", renderizarPosts);
+    carregarPosts();
+  </script>
+</body>
+</html>

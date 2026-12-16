@@ -1,0 +1,14 @@
+[
+  {
+    "titulo": "Minha Ideia Inicial",
+    "resumo": "Post inicial de exemplo mostrando a estrutura gerada automaticamente pelo script com a API do Gemini.",
+    "data": "2026-12-15",
+    "slug": "minha-ideia",
+    "arquivo": "posts/2026-12-15-minha-ideia.html",
+    "tags": [
+      "exemplo",
+      "automacao",
+      "gemini"
+    ]
+  }
+]
